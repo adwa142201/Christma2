@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>มีของขวัญคริสต์มาสส่งมาให้เพื่อน! 🎁 | Merry Christmas</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทย Prompt, Mali และ Fira Code สำหรับตัวอักษร ASCII -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Mali:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #050814;
+            color: #f8fafc;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-hand {
+            font-family: 'Mali', cursive;
+        }
+        .font-mono-ascii {
+            font-family: 'Fira Code', monospace;
+        }
+        .glass-panel {
+            background: rgba(12, 18, 36, 0.58);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: floatSlow 3.6s ease-in-out infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(253, 224, 71, 0.45), 0 0 40px rgba(253, 224, 71, 0.2); }
+            50% { box-shadow: 0 0 32px rgba(253, 224, 71, 0.8), 0 0 60px rgba(253, 224, 71, 0.35); }
+        }
+        .btn-gift-glow {
+            animation: pulseGlow 2.4s ease-in-out infinite;
+        }
+        @keyframes glowTitle {
+            0%, 100% { text-shadow: 0 0 14px rgba(253, 224, 71, 0.55), 0 0 28px rgba(34, 197, 94, 0.3); }
+            50% { text-shadow: 0 0 24px rgba(253, 224, 71, 0.9), 0 0 44px rgba(34, 197, 94, 0.5); }
+        }
+        .glow-title {
+            animation: glowTitle 3s ease-in-out infinite;
+        }
+        .fade-out-screen {
+            opacity: 0 !important;
+            transform: scale(1.08);
+            pointer-events: none !important;
+            visibility: hidden !important;
+        }
+        .reveal-main {
+            opacity: 1 !important;
+            transform: translateY(0) scale(1) !important;
+            pointer-events: auto !important;
+        }
+    </style>
+</head>
+<body class="relative w-screen h-screen bg-[#050814]">
+
+    <!-- Canvas หลักสำหรับต้นคริสต์มาส 3D ASCII, หิมะ, ประกายไฟ และ Bokeh -->
+    <canvas id="sceneCanvas" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+
+    <!-- ปุ่มมุมขวาบน: เปิด/ปิดเสียงเพลง และ ปรับแต่งข้อความ (ซ่อนเนียนๆ เพื่อความเซอร์ไพรส์) -->
+    <div class="fixed top-4 right-4 z-40 flex items-center gap-2">
+        <button id="musicToggleBtn" class="glass-panel w-10 h-10 rounded-full flex items-center justify-center text-slate-200 hover:text-amber-300 hover:scale-105 active:scale-95 transition" title="เปิด/ปิดเสียงเพลงกล่องดนตรี" aria-label="เปิดหรือปิดเสียงเพลง">
+            <span id="musicIcon" class="text-lg">🔇</span>
+        </button>
+        <button id="openCustomBtn" class="glass-panel h-10 px-3 rounded-full flex items-center gap-1.5 text-xs sm:text-sm text-slate-200 hover:text-amber-300 hover:scale-105 active:scale-95 transition opacity-90 hover:opacity-100" title="ปรับแต่งข้อความและสร้างลิงก์ส่งให้เพื่อน">
+            <span>⚙️</span>
+            <span class="hidden sm:inline">ปรับแต่งข้อความ / ส่งให้เพื่อน</span>
+        </button>
+    </div>
+
+    <!-- หน้าจอที่ 1: Opening Gift Reveal Screen -->
+    <section id="giftOverlay" class="fixed inset-0 z-30 flex flex-col items-center justify-center p-6 transition-all duration-1000 ease-out bg-[#050814]/45 backdrop-blur-[2px]">
+        <div class="glass-panel rounded-3xl p-7 sm:p-10 max-w-sm w-full text-center flex flex-col items-center border border-amber-300/25">
+            <!-- กล่องของขวัญ SVG -->
+            <div class="animate-float mb-5">
+                <svg width="84" height="84" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-[0_0_24px_rgba(253,224,71,0.45)]">
+                    <rect x="16" y="42" width="68" height="44" rx="8" fill="#10b981"/>
+                    <rect x="12" y="30" width="76" height="16" rx="5" fill="#34d399"/>
+                    <rect x="44" y="30" width="12" height="56" fill="#fde047"/>
+                    <rect x="16" y="54" width="68" height="10" fill="#fde047"/>
+                    <path d="M50 30C50 18 32 10 28 20C24 30 42 30 50 30Z" fill="#facc15"/>
+                    <path d="M50 30C50 18 68 10 72 20C76 30 58 30 50 30Z" fill="#facc15"/>
+                    <circle cx="50" cy="28" r="5" fill="#fef08a"/>
+                </svg>
+            </div>
+            <p class="text-xs uppercase tracking-[0.2em] text-amber-300/90 mb-1.5">Special Delivery</p>
+            <h1 class="text-2xl sm:text-3xl font-semibold text-white mb-2">มีของขวัญคริสต์มาสส่งมาให้เพื่อน!</h1>
+            <p id="giftRecipientHint" class="text-sm text-slate-300/90 mb-6 font-light">กดเปิดดูเลย 🎁 มีข้อความส่งถึง <span class="text-amber-300 font-medium">เพื่อนรัก</span></p>
+            <button id="openGiftBtn" class="btn-gift-glow w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-300 text-slate-950 font-semibold text-base sm:text-lg hover:scale-[1.03] active:scale-95 transition-transform">
+                เปิดของขวัญ ✨
+            </button>
+        </div>
+    </section>
+
+    <!-- หน้าจอที่ 2: Main Greeting Scene (ซ่อนจนกว่าจะกดเปิดของขวัญ) -->
+    <main id="mainSceneUI" class="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-4 sm:p-6 transition-all duration-1000 ease-out opacity-0 translate-y-6 scale-95">
+        <!-- ส่วนหัว -->
+        <header class="text-center pt-1 sm:pt-3 pr-12 sm:pr-0 pl-12 sm:pl-0">
+            <h2 class="glow-title text-2xl sm:text-4xl font-bold tracking-wide text-amber-300">
+                Merry Christmas 🎄
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300/80 mt-0.5 font-light">
+                แตะหรือลากเพื่อหมุนต้นคริสต์มาสได้นะ
+            </p>
+        </header>
+
+        <!-- การ์ดคำอวยพร & แถบควบคุมด้านล่าง -->
+        <div class="w-full max-w-lg mx-auto flex flex-col items-center gap-3 pb-1">
+            <!-- ปุ่มเปิดการ์ดอีกครั้งเมื่อย่อเก็บ -->
+            <button id="restoreCardBtn" class="hidden pointer-events-auto glass-panel px-4 py-2 rounded-full text-xs sm:text-sm text-amber-200 hover:text-amber-100 hover:scale-105 active:scale-95 transition border border-amber-300/30">
+                💌 เปิดอ่านคำอวยพร
+            </button>
+
+            <!-- การ์ดคำอวยพรส่วนตัว -->
+            <div id="greetingCard" class="w-full glass-panel rounded-3xl p-5 sm:p-6 border border-amber-200/25 pointer-events-auto transition-all duration-300">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">💌</span>
+                        <h3 id="displayTo" class="font-hand text-lg sm:text-xl font-bold text-amber-300">ถึง เพื่อนรัก 🎄</h3>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300 font-light">25 Dec</span>
+                        <button id="minimizeCardBtn" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center text-xs transition" title="ย่อการ์ดเพื่อดูต้นคริสต์มาสเต็มๆ" aria-label="ย่อการ์ด">
+                            −
+                        </button>
+                    </div>
+                </div>
+                <p id="displayMsg" class="font-hand text-sm sm:text-base text-slate-100 leading-relaxed whitespace-pre-wrap">
+เมอร์รี่คริสต์มาสนะเพื่อน! ขอให้ปีนี้และปีหน้ามีแต่เรื่องดี ๆ งานไม่ปังก็ให้เงินปัง สุขภาพแข็งแรง ไม่ปวดหลัง กินอิ่มนอนหลับ และมีความสุขมาก ๆ นะ ขอบคุณที่อยู่ข้างกันเสมอ!
+                </p>
+                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+                    <span class="text-xs text-slate-400">ด้วยความหวังดีเสมอ ✨</span>
+                    <p id="displayFrom" class="font-hand text-sm sm:text-base font-semibold text-emerald-300">จาก เพื่อนคนเดิม</p>
+                </div>
+            </div>
+
+            <!-- แถบควบคุมธีมสีและหิมะด้านล่าง -->
+            <div class="pointer-events-auto glass-panel rounded-full px-3 py-1.5 flex items-center gap-1.5 sm:gap-2 border border-white/15">
+                <button type="button" data-quick-theme="green" class="quick-theme-btn px-2.5 py-1 rounded-full text-xs font-medium transition border border-emerald-400 bg-emerald-500/25 text-emerald-200" title="Classic Green">
+                    🎄 <span class="hidden sm:inline">Green</span>
+                </button>
+                <button type="button" data-quick-theme="blue" class="quick-theme-btn px-2.5 py-1 rounded-full text-xs font-medium transition border border-transparent text-slate-300 hover:bg-white/10" title="Winter Blue">
+                    ❄️ <span class="hidden sm:inline">Blue</span>
+                </button>
+                <button type="button" data-quick-theme="rose" class="quick-theme-btn px-2.5 py-1 rounded-full text-xs font-medium transition border border-transparent text-slate-300 hover:bg-white/10" title="Rose Gold">
+                    🌸 <span class="hidden sm:inline">Rose</span>
+                </button>
+                <span class="w-px h-4 bg-white/15 mx-0.5"></span>
+                <button type="button" id="snowToggleBtn" class="px-2.5 py-1 rounded-full text-xs font-medium transition bg-sky-500/20 text-sky-200 border border-sky-400/40" title="เปิด/ปิดหิมะตก">
+                    🌨️ <span id="snowToggleText">หิมะ: เปิด</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- หน้าต่าง Modal: ปรับแต่งข้อความ & สร้างลิงก์ส่งให้เพื่อน -->
+    <div id="customModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm opacity-0 invisible transition-all duration-250">
+        <div class="glass-panel w-full max-w-md rounded-3xl p-6 border border-white/20 transform scale-95 opacity-0 transition-all duration-300 max-h-[90vh] overflow-y-auto" id="customModalBox">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg sm:text-xl font-semibold text-amber-300">✨ ปรับแต่งการ์ดส่งให้เพื่อน</h2>
+                <button id="closeCustomBtn" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition" aria-label="ปิด">✕</button>
+            </div>
+
+            <form id="customForm" class="space-y-4">
+                <div>
+                    <label for="inputTo" class="block text-xs sm:text-sm text-slate-300 mb-1">ชื่อเพื่อนผู้รับ (เช่น ถึง เพื่อนรัก, ถึง แก๊งเรา)</label>
+                    <input id="inputTo" type="text" maxlength="50" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/75 border border-white/15 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-amber-400/70 transition">
+                </div>
+
+                <div>
+                    <label for="inputMsg" class="block text-xs sm:text-sm text-slate-300 mb-1">ข้อความอวยพร</label>
+                    <textarea id="inputMsg" rows="4" maxlength="320" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/75 border border-white/15 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-amber-400/70 transition resize-none"></textarea>
+                </div>
+
+                <div>
+                    <label for="inputFrom" class="block text-xs sm:text-sm text-slate-300 mb-1">ลงชื่อผู้ส่ง</label>
+                    <input id="inputFrom" type="text" maxlength="50" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/75 border border-white/15 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-amber-400/70 transition">
+                </div>
+
+                <div>
+                    <span class="block text-xs sm:text-sm text-slate-300 mb-2">เลือกธีมสีต้นคริสต์มาส</span>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" data-theme-pick="green" class="theme-pick-btn py-2 px-2 rounded-xl text-xs font-medium border border-emerald-400 bg-emerald-500/20 text-emerald-200 transition">
+                            🎄 Classic
+                        </button>
+                        <button type="button" data-theme-pick="rose" class="theme-pick-btn py-2 px-2 rounded-xl text-xs font-medium border border-white/15 bg-white/5 text-slate-300 hover:bg-pink-500/15 transition">
+                            🌸 Rose Gold
+                        </button>
+                        <button type="button" data-theme-pick="blue" class="theme-pick-btn py-2 px-2 rounded-xl text-xs font-medium border border-white/15 bg-white/5 text-slate-300 hover:bg-sky-500/15 transition">
+                            ❄️ Winter
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-medium bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
+                        ดูตัวอย่างทันที
+                    </button>
+                    <button type="button" id="shareLinkBtn" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold bg-gradient-to-r from-amber-300 to-yellow-400 text-slate-950 hover:from-amber-200 hover:to-yellow-300 shadow-lg shadow-amber-500/20 active:scale-95 transition">
+                        🔗 สร้างลิงก์ส่งให้เพื่อน
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast แจ้งเตือน -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-2.5 rounded-full glass-panel border border-emerald-400/40 text-emerald-200 text-sm font-medium shadow-2xl opacity-0 translate-y-4 pointer-events-none transition-all duration-300">
+        คัดลอกลิงก์เรียบร้อยแล้ว! ส่งให้เพื่อนได้เลย 💌
+    </div>
+
+    <script>
+        (function () {
+            // --- 1. ข้อมูลเริ่มต้นและอ่านค่าจาก URL Query Parameters ---
+            const defaults = {
+                to: 'ถึง เพื่อนรัก 🎄',
+                msg: 'เมอร์รี่คริสต์มาสนะเพื่อน! ขอให้ปีนี้และปีหน้ามีแต่เรื่องดี ๆ งานไม่ปังก็ให้เงินปัง สุขภาพแข็งแรง ไม่ปวดหลัง กินอิ่มนอนหลับ และมีความสุขมาก ๆ นะ ขอบคุณที่อยู่ข้างกันเสมอ!',
+                from: 'จาก เพื่อนคนเดิม',
+                theme: 'green'
+            };
+
+            const params = new URLSearchParams(window.location.search);
+            const state = {
+                to: params.get('to') || defaults.to,
+                msg: params.get('msg') || defaults.msg,
+                from: params.get('from') || defaults.from,
+                theme: ['green', 'rose', 'blue'].includes(params.get('theme')) ? params.get('theme') : defaults.theme,
+                isOpened: false,
+                showSnow: true,
+                isCardMinimized: false
+            };
+
+            const displayTo = document.getElementById('displayTo');
+            const displayMsg = document.getElementById('displayMsg');
+            const displayFrom = document.getElementById('displayFrom');
+            const giftRecipientHint = document.getElementById('giftRecipientHint');
+            const inputTo = document.getElementById('inputTo');
+            const inputMsg = document.getElementById('inputMsg');
+            const inputFrom = document.getElementById('inputFrom');
+            const themePickBtns = document.querySelectorAll('.theme-pick-btn');
+            const quickThemeBtns = document.querySelectorAll('.quick-theme-btn');
+            const snowToggleBtn = document.getElementById('snowToggleBtn');
+            const snowToggleText = document.getElementById('snowToggleText');
+            const greetingCard = document.getElementById('greetingCard');
+            const minimizeCardBtn = document.getElementById('minimizeCardBtn');
+            const restoreCardBtn = document.getElementById('restoreCardBtn');
+
+            function syncTextAndTheme() {
+                displayTo.textContent = state.to;
+                displayMsg.textContent = state.msg;
+                displayFrom.textContent = state.from;
+
+                const cleanTo = state.to.replace(/^ถึง\s*/, '');
+                giftRecipientHint.innerHTML = `กดเปิดดูเลย 🎁 มีข้อความส่งถึง <span class="text-amber-300 font-medium">${escapeHtml(cleanTo || 'เพื่อนรัก')}</span>`;
+
+                inputTo.value = state.to;
+                inputMsg.value = state.msg;
+                inputFrom.value = state.from;
+
+                themePickBtns.forEach((btn) => {
+                    const active = btn.dataset.themePick === state.theme;
+                    btn.classList.toggle('border-emerald-400', active && state.theme === 'green');
+                    btn.classList.toggle('bg-emerald-500/20', active && state.theme === 'green');
+                    btn.classList.toggle('text-emerald-200', active && state.theme === 'green');
+
+                    btn.classList.toggle('border-pink-400', active && state.theme === 'rose');
+                    btn.classList.toggle('bg-pink-500/20', active && state.theme === 'rose');
+                    btn.classList.toggle('text-pink-200', active && state.theme === 'rose');
+
+                    btn.classList.toggle('border-sky-400', active && state.theme === 'blue');
+                    btn.classList.toggle('bg-sky-500/20', active && state.theme === 'blue');
+                    btn.classList.toggle('text-sky-200', active && state.theme === 'blue');
+
+                    btn.classList.toggle('border-white/15', !active);
+                    btn.classList.toggle('bg-white/5', !active);
+                    btn.classList.toggle('text-slate-300', !active);
+                });
+
+                quickThemeBtns.forEach((btn) => {
+                    const active = btn.dataset.quickTheme === state.theme;
+                    btn.classList.toggle('border-emerald-400', active && state.theme === 'green');
+                    btn.classList.toggle('bg-emerald-500/25', active && state.theme === 'green');
+                    btn.classList.toggle('text-emerald-200', active && state.theme === 'green');
+
+                    btn.classList.toggle('border-sky-400', active && state.theme === 'blue');
+                    btn.classList.toggle('bg-sky-500/25', active && state.theme === 'blue');
+                    btn.classList.toggle('text-sky-200', active && state.theme === 'blue');
+
+                    btn.classList.toggle('border-pink-400', active && state.theme === 'rose');
+                    btn.classList.toggle('bg-pink-500/25', active && state.theme === 'rose');
+                    btn.classList.toggle('text-pink-200', active && state.theme === 'rose');
+
+                    btn.classList.toggle('border-transparent', !active);
+                    btn.classList.toggle('text-slate-300', !active);
+                });
+            }
+
+            // ปุ่มสลับธีมสีด้านล่าง
+            quickThemeBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    state.theme = btn.dataset.quickTheme;
+                    syncTextAndTheme();
+                });
+            });
+
+            // ปุ่มเปิด/ปิดหิมะตก
+            snowToggleBtn.addEventListener('click', () => {
+                state.showSnow = !state.showSnow;
+                snowToggleText.textContent = state.showSnow ? 'หิมะ: เปิด' : 'หิมะ: ปิด';
+                snowToggleBtn.classList.toggle('bg-sky-500/20', state.showSnow);
+                snowToggleBtn.classList.toggle('text-sky-200', state.showSnow);
+                snowToggleBtn.classList.toggle('border-sky-400/40', state.showSnow);
+                snowToggleBtn.classList.toggle('bg-white/5', !state.showSnow);
+                snowToggleBtn.classList.toggle('text-slate-400', !state.showSnow);
+                snowToggleBtn.classList.toggle('border-white/10', !state.showSnow);
+            });
+
+            // ปุ่มย่อ/ขยายการ์ดคำอวยพร
+            minimizeCardBtn.addEventListener('click', () => {
+                state.isCardMinimized = true;
+                greetingCard.classList.add('hidden');
+                restoreCardBtn.classList.remove('hidden');
+            });
+            restoreCardBtn.addEventListener('click', () => {
+                state.isCardMinimized = false;
+                greetingCard.classList.remove('hidden');
+                restoreCardBtn.classList.add('hidden');
+            });
+
+            function escapeHtml(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            syncTextAndTheme();
+
+            // --- 2. Web Audio API Music Box (Jingle Bells เบาๆ) ---
+            let audioCtx = null;
+            let isMusicPlaying = false;
+            let musicTimer = null;
+            let noteIdx = 0;
+
+            const musicToggleBtn = document.getElementById('musicToggleBtn');
+            const musicIcon = document.getElementById('musicIcon');
+
+            // โน้ต Jingle Bells ท่อนฮุก (ความถี่ Hz, ระยะเวลาวินาที)
+            const melody = [
+                [659.25, 0.35], [659.25, 0.35], [659.25, 0.7],
+                [659.25, 0.35], [659.25, 0.35], [659.25, 0.7],
+                [659.25, 0.35], [783.99, 0.35], [523.25, 0.5], [587.33, 0.25], [659.25, 1.0],
+                [698.46, 0.35], [698.46, 0.35], [698.46, 0.5], [698.46, 0.25],
+                [698.46, 0.35], [659.25, 0.35], [659.25, 0.35], [659.25, 0.25], [659.25, 0.25],
+                [659.25, 0.35], [587.33, 0.35], [587.33, 0.35], [659.25, 0.35], [587.33, 0.7], [783.99, 0.7]
+            ];
+
+            function playMusicBoxNote(freq, dur) {
+                if (!audioCtx || !isMusicPlaying) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+
+                // เสียงใสเหมือนกล่องดนตรี
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(0.06, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + dur * 1.6);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + dur * 1.7);
+            }
+
+            function scheduleNextNote() {
+                if (!isMusicPlaying) return;
+                const [freq, dur] = melody[noteIdx % melody.length];
+                playMusicBoxNote(freq, dur);
+                noteIdx++;
+                musicTimer = setTimeout(scheduleNextNote, dur * 1000);
+            }
+
+            function startMusic() {
+                try {
+                    if (!audioCtx) {
+                        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                        if (!AudioContextClass) return;
+                        audioCtx = new AudioContextClass();
+                    }
+                    if (audioCtx.state === 'suspended') audioCtx.resume();
+                    if (!isMusicPlaying) {
+                        isMusicPlaying = true;
+                        musicIcon.textContent = '🎵';
+                        scheduleNextNote();
+                    }
+                } catch (e) {
+                    // ข้ามกรณีเบราว์เซอร์ไม่รองรับ Audio API
+                }
+            }
+
+            function stopMusic() {
+                isMusicPlaying = false;
+                musicIcon.textContent = '🔇';
+                if (musicTimer) clearTimeout(musicTimer);
+            }
+
+            musicToggleBtn.addEventListener('click', () => {
+                if (isMusicPlaying) stopMusic();
+                else startMusic();
+            });
+
+            // --- 3. ระบบประกายไฟ (Sparkle Burst) ตอนกดเปิดของขวัญ ---
+            const sparkles = [];
+            function spawnSparkles(cx, cy, count = 70) {
+                const colors = ['#fde047', '#fef08a', '#34d399', '#f472b6', '#ffffff'];
+                for (let i = 0; i < count; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 2 + Math.random() * 8;
+                    sparkles.push({
+                        x: cx,
+                        y: cy,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd - 2,
+                        size: 2 + Math.random() * 4,
+                        life: 1,
+                        decay: 0.012 + Math.random() * 0.015,
+                        color: colors[Math.floor(Math.random() * colors.length)]
+                    });
+                }
+            }
+
+            // --- 4. Canvas 3D ASCII Christmas Tree ---
+            const canvas = document.getElementById('sceneCanvas');
+            const ctx = canvas.getContext('2d');
+
+            let width = 0, height = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+            let angle = 0;
+            let isDragging = false, lastPointerX = 0, dragVelocity = 0;
+
+            const themes = {
+                green: {
+                    baseHue: [16, 185, 129],
+                    tipHue: [134, 239, 172],
+                    trunkColor: 'rgba(180, 115, 70, 0.85)',
+                    tinselColor: '#ffd166',
+                    lights: ['#fde047', '#f87171', '#60a5fa', '#fef08a']
+                },
+                rose: {
+                    baseHue: [244, 114, 182],
+                    tipHue: [253, 186, 116],
+                    trunkColor: 'rgba(217, 119, 134, 0.8)',
+                    tinselColor: '#fef08a',
+                    lights: ['#fde047', '#fbcfe8', '#fda4af', '#ffffff']
+                },
+                blue: {
+                    baseHue: [14, 165, 233],
+                    tipHue: [186, 230, 253],
+                    trunkColor: 'rgba(148, 163, 184, 0.75)',
+                    tinselColor: '#e0f2fe',
+                    lights: ['#ffffff', '#93c5fd', '#c084fc', '#fde68a']
+                }
+            };
+
+            const asciiChars = ['@', '#', '$', 'W', '&', '8', '%', 'x', '*', '+', '=', '-', ':', '.'];
+
+            const treePoints = [];
+            for (let i = 0; i < 1100; i++) {
+                const h = Math.pow(Math.random(), 0.82);
+                const tierWave = Math.sin(h * Math.PI * 12) * 0.085 * (1 - h);
+                const maxRadius = Math.max(0.015, (1 - h) * 0.56 + tierWave);
+                const r = maxRadius * (0.25 + 0.75 * Math.sqrt(Math.random()));
+                const theta = Math.random() * Math.PI * 2;
+                const isLight = Math.random() < 0.095 && h > 0.05 && h < 0.96;
+                const charIdx = Math.floor((1 - h) * (asciiChars.length - 1) * 0.7 + Math.random() * 4);
+                const ch = h > 0.96 ? '#' : asciiChars[Math.min(charIdx, asciiChars.length - 1)];
+
+                treePoints.push({
+                    x: Math.cos(theta) * r,
+                    y: h * 1.5 - 0.72,
+                    z: Math.sin(theta) * r,
+                    h,
+                    ch,
+                    isLight,
+                    lightIdx: Math.floor(Math.random() * 4),
+                    phase: Math.random() * Math.PI * 2,
+                    baseSize: isLight ? 13 : 8.5 + (1 - h) * 3.5
+                });
+            }
+
+            const trunkPoints = [];
+            for (let i = 0; i < 55; i++) {
+                const h = Math.random() * 0.15;
+                const theta = Math.random() * Math.PI * 2;
+                const r = Math.random() * 0.07;
+                trunkPoints.push({ x: Math.cos(theta) * r, y: -0.72 - h, z: Math.sin(theta) * r, ch: i % 2 === 0 ? '|' : '#' });
+            }
+
+            const tinselPoints = [];
+            for (let i = 0; i < 240; i++) {
+                const t = i / 239;
+                const theta = t * Math.PI * 2 * 6.0;
+                const r = (1 - t) * 0.58 + 0.025;
+                tinselPoints.push({ x: Math.cos(theta) * r, y: t * 1.48 - 0.70, z: Math.sin(theta) * r });
+            }
+
+            const snowflakes = [];
+            for (let i = 0; i < 160; i++) {
+                snowflakes.push({
+                    x: Math.random(),
+                    y: Math.random(),
+                    r: 0.9 + Math.random() * 2.4,
+                    speed: 0.0007 + Math.random() * 0.0017,
+                    sway: Math.random() * Math.PI * 2,
+                    swaySpeed: 0.012 + Math.random() * 0.02,
+                    alpha: 0.3 + Math.random() * 0.55
+                });
+            }
+
+            const bokehs = [];
+            for (let i = 0; i < 20; i++) {
+                bokehs.push({
+                    x: Math.random(),
+                    y: Math.random(),
+                    r: 35 + Math.random() * 85,
+                    color: i % 3 === 0 ? '253, 224, 71' : (i % 3 === 1 ? '16, 185, 129' : '244, 114, 182'),
+                    alpha: 0.025 + Math.random() * 0.038,
+                    drift: (Math.random() - 0.5) * 0.00018
+                });
+            }
+
+            function resize() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                canvas.style.width = `${width}px`;
+                canvas.style.height = `${height}px`;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            canvas.addEventListener('pointerdown', (e) => {
+                isDragging = true;
+                lastPointerX = e.clientX;
+                dragVelocity = 0;
+            });
+            window.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - lastPointerX;
+                lastPointerX = e.clientX;
+                angle += dx * 0.009;
+                dragVelocity = dx * 0.0018;
+            });
+            window.addEventListener('pointerup', () => { isDragging = false; });
+
+            function drawStar(cx, cy, outerR, innerR, pulse) {
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.shadowColor = '#fde047';
+                ctx.shadowBlur = 22 + pulse * 14;
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                for (let i = 0; i < 10; i++) {
+                    const r = i % 2 === 0 ? outerR : innerR;
+                    const a = (i * Math.PI) / 5 - Math.PI / 2;
+                    if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+                    else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
+            let time = 0;
+            function render() {
+                time += 0.016;
+                if (!isDragging) {
+                    angle += 0.009 + dragVelocity;
+                    dragVelocity *= 0.94;
+                }
+
+                // พื้นหลังท้องฟ้ากลางคืน
+                const bgGrad = ctx.createRadialGradient(
+                    width * 0.5, height * 0.4, 20,
+                    width * 0.5, height * 0.5, Math.max(width, height) * 0.9
+                );
+                bgGrad.addColorStop(0, '#0f172a');
+                bgGrad.addColorStop(0.55, '#070b18');
+                bgGrad.addColorStop(1, '#03050a');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, width, height);
+
+                // Bokeh
+                for (const b of bokehs) {
+                    b.x = (b.x + b.drift + 1) % 1;
+                    const bx = b.x * width, by = b.y * height;
+                    const grad = ctx.createRadialGradient(bx, by, 0, bx, by, b.r);
+                    grad.addColorStop(0, `rgba(${b.color}, ${b.alpha})`);
+                    grad.addColorStop(1, `rgba(${b.color}, 0)`);
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // จัดตำแหน่งต้นคริสต์มาสให้อยู่เหนือการ์ดคำอวยพรอย่างพอดี
+                const isMobile = width < 640;
+                const centerX = width * 0.5;
+                const centerY = state.isOpened ? (isMobile ? height * 0.36 : height * 0.38) : height * 0.48;
+                const scale = Math.min(width * (isMobile ? 0.44 : 0.30), height * (isMobile ? 0.25 : 0.28));
+                const cosA = Math.cos(angle), sinA = Math.sin(angle);
+                const theme = themes[state.theme];
+
+                // วาดต้นไม้เมื่อเปิดของขวัญแล้ว (หรือให้เห็นเป็นเงาจางๆ ตอนยังไม่เปิด)
+                ctx.save();
+                ctx.globalAlpha = state.isOpened ? 1 : 0.32;
+
+                const drawList = [];
+                for (const p of trunkPoints) {
+                    const rx = p.x * cosA + p.z * sinA;
+                    const rz = -p.x * sinA + p.z * cosA;
+                    const persp = 2.6 / (2.6 - rz);
+                    drawList.push({
+                        sx: centerX + rx * scale * persp,
+                        sy: centerY - p.y * scale * persp,
+                        z: rz,
+                        ch: p.ch,
+                        color: theme.trunkColor,
+                        size: Math.max(8, 10.5 * persp),
+                        isLight: false
+                    });
+                }
+
+                for (const p of treePoints) {
+                    const rx = p.x * cosA + p.z * sinA;
+                    const rz = -p.x * sinA + p.z * cosA;
+                    const persp = 2.6 / (2.6 - rz);
+                    const shade = Math.max(0.28, Math.min(1, (rz + 0.7) / 1.35));
+
+                    let color, glow = false, size = p.baseSize * persp;
+                    if (p.isLight) {
+                        const twinkle = 0.55 + 0.45 * Math.sin(time * 4.2 + p.phase);
+                        color = theme.lights[p.lightIdx];
+                        glow = twinkle > 0.7;
+                        size = (10.5 + twinkle * 3.8) * persp;
+                    } else {
+                        const r = Math.round((theme.baseHue[0] + (theme.tipHue[0] - theme.baseHue[0]) * p.h) * shade);
+                        const g = Math.round((theme.baseHue[1] + (theme.tipHue[1] - theme.baseHue[1]) * p.h) * shade);
+                        const b = Math.round((theme.baseHue[2] + (theme.tipHue[2] - theme.baseHue[2]) * p.h) * shade);
+                        color = `rgb(${r}, ${g}, ${b})`;
+                    }
+
+                    drawList.push({
+                        sx: centerX + rx * scale * persp,
+                        sy: centerY - p.y * scale * persp,
+                        z: rz,
+                        ch: p.ch,
+                        color,
+                        size,
+                        isLight: glow
+                    });
+                }
+
+                // สายระย้าสีทอง
+                ctx.save();
+                ctx.strokeStyle = theme.tinselColor;
+                ctx.lineWidth = Math.max(1.2, scale * 0.009);
+                ctx.globalAlpha = (state.isOpened ? 0.65 : 0.25);
+                ctx.shadowColor = theme.tinselColor;
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                for (let i = 0; i < tinselPoints.length; i++) {
+                    const p = tinselPoints[i];
+                    const rx = p.x * cosA + p.z * sinA;
+                    const rz = -p.x * sinA + p.z * cosA;
+                    const persp = 2.6 / (2.6 - rz);
+                    const sx = centerX + rx * scale * persp;
+                    const sy = centerY - p.y * scale * persp;
+                    if (i === 0) ctx.moveTo(sx, sy);
+                    else ctx.lineTo(sx, sy);
+                }
+                ctx.stroke();
+                ctx.restore();
+
+                drawList.sort((a, b) => a.z - b.z);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                for (const d of drawList) {
+                    ctx.font = `${d.isLight ? '700' : '500'} ${d.size.toFixed(1)}px "Fira Code", monospace`;
+                    ctx.fillStyle = d.color;
+                    if (d.isLight) {
+                        ctx.save();
+                        ctx.shadowColor = d.color;
+                        ctx.shadowBlur = 11;
+                        ctx.fillText(d.ch, d.sx, d.sy);
+                        ctx.restore();
+                    } else {
+                        ctx.fillText(d.ch, d.sx, d.sy);
+                    }
+                }
+
+                const pulse = 0.5 + 0.5 * Math.sin(time * 3.5);
+                drawStar(centerX, centerY - 0.82 * scale, (16 + pulse * 4) * (scale / 180 + 0.25), (7 + pulse * 2) * (scale / 180 + 0.25), pulse);
+                ctx.restore();
+
+                // หิมะตก (แสดงตามสถานะ snowToggle)
+                if (state.showSnow) {
+                    ctx.fillStyle = '#e2e8f0';
+                    for (const s of snowflakes) {
+                        s.y += s.speed;
+                        s.sway += s.swaySpeed;
+                        s.x += Math.sin(s.sway) * 0.00045;
+                        if (s.y > 1.02) { s.y = -0.02; s.x = Math.random(); }
+                        if (s.x > 1.02) s.x = -0.02;
+                        if (s.x < -0.02) s.x = 1.02;
+                        ctx.globalAlpha = s.alpha;
+                        ctx.beginPath();
+                        ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.globalAlpha = 1;
+                }
+
+                // วาดประกายไฟตอนเปิดของขวัญ
+                for (let i = sparkles.length - 1; i >= 0; i--) {
+                    const sp = sparkles[i];
+                    sp.x += sp.vx;
+                    sp.y += sp.vy;
+                    sp.vy += 0.12;
+                    sp.life -= sp.decay;
+                    if (sp.life <= 0) {
+                        sparkles.splice(i, 1);
+                        continue;
+                    }
+                    ctx.save();
+                    ctx.globalAlpha = sp.life;
+                    ctx.fillStyle = sp.color;
+                    ctx.shadowColor = sp.color;
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                requestAnimationFrame(render);
+            }
+            requestAnimationFrame(render);
+
+            // --- 5. เปิดกล่องของขวัญ ---
+            const giftOverlay = document.getElementById('giftOverlay');
+            const openGiftBtn = document.getElementById('openGiftBtn');
+            const mainSceneUI = document.getElementById('mainSceneUI');
+
+            openGiftBtn.addEventListener('click', () => {
+                state.isOpened = true;
+                spawnSparkles(width * 0.5, height * 0.45, 90);
+                giftOverlay.classList.add('fade-out-screen');
+                mainSceneUI.classList.add('reveal-main');
+                startMusic();
+            });
+
+            // --- 6. Modal ปรับแต่ง & สร้างลิงก์ส่งต่อ ---
+            const openCustomBtn = document.getElementById('openCustomBtn');
+            const customModal = document.getElementById('customModal');
+            const customModalBox = document.getElementById('customModalBox');
+            const closeCustomBtn = document.getElementById('closeCustomBtn');
+            const customForm = document.getElementById('customForm');
+            const shareLinkBtn = document.getElementById('shareLinkBtn');
+            const toast = document.getElementById('toast');
+
+            function showToast(text) {
+                toast.textContent = text;
+                toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+                }, 2600);
+            }
+
+            function openModal() {
+                syncTextAndTheme();
+                customModal.classList.remove('opacity-0', 'invisible');
+                customModalBox.classList.remove('scale-95', 'opacity-0');
+            }
+
+            function closeModal() {
+                customModal.classList.add('opacity-0', 'invisible');
+                customModalBox.classList.add('scale-95', 'opacity-0');
+            }
+
+            openCustomBtn.addEventListener('click', openModal);
+            closeCustomBtn.addEventListener('click', closeModal);
+            customModal.addEventListener('click', (e) => {
+                if (e.target === customModal) closeModal();
+            });
+
+            themePickBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    state.theme = btn.dataset.themePick;
+                    syncTextAndTheme();
+                });
+            });
+
+            customForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                state.to = inputTo.value.trim() || defaults.to;
+                state.msg = inputMsg.value.trim() || defaults.msg;
+                state.from = inputFrom.value.trim() || defaults.from;
+                syncTextAndTheme();
+                if (!state.isOpened) {
+                    state.isOpened = true;
+                    giftOverlay.classList.add('fade-out-screen');
+                    mainSceneUI.classList.add('reveal-main');
+                }
+                closeModal();
+                showToast('อัปเดตข้อความบนการ์ดเรียบร้อยแล้ว ✨');
+            });
+
+            shareLinkBtn.addEventListener('click', () => {
+                state.to = inputTo.value.trim() || defaults.to;
+                state.msg = inputMsg.value.trim() || defaults.msg;
+                state.from = inputFrom.value.trim() || defaults.from;
+                syncTextAndTheme();
+
+                const url = new URL(window.location.href);
+                url.searchParams.set('to', state.to);
+                url.searchParams.set('msg', state.msg);
+                url.searchParams.set('from', state.from);
+                url.searchParams.set('theme', state.theme);
+
+                const shareUrl = url.toString();
+                const tempInput = document.createElement('textarea');
+                tempInput.value = shareUrl;
+                tempInput.style.position = 'fixed';
+                tempInput.style.opacity = '0';
+                document.body.appendChild(tempInput);
+                tempInput.focus();
+                tempInput.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('คัดลอกลิงก์เรียบร้อยแล้ว! ส่งให้เพื่อนได้เลย 💌');
+                } catch (err) {
+                    showToast('คัดลอกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+                }
+                document.body.removeChild(tempInput);
+            });
+        })();
+    </script>
+</body>
+</html>
